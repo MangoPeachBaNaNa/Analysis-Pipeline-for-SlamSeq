@@ -19,6 +19,8 @@ import pandas as pd
 import pymc as pm
 import pytensor.tensor as pt
 from scipy.special import gammaln, betaln
+import csv
+from collections import Counter
 
 def beta_binomial_logpmf(k, n, mu, phi):
     mu = np.clip(mu, 1e-12, 1 - 1e-12)
@@ -26,9 +28,6 @@ def beta_binomial_logpmf(k, n, mu, phi):
     beta = (1 - mu) * phi
     log_choose = gammaln(n + 1) - gammaln(k + 1) - gammaln(n - k + 1)
     return log_choose + betaln(k + alpha, n - k + beta) - betaln(alpha, beta)
-
-import csv
-from collections import Counter
 
 # CHANGED: instead of using pandas groupby, aggregate counts using Counter
 def prepare_data(prefix, n_reps, eta_path):
@@ -102,7 +101,6 @@ def prepare_likelihood(agg_data, forms, bg_path, lambda_path):
     d = np.expm1(log_f1 - log_f0)
     return d
 
-
 def fit_bayesian_model(agg_data, coords, d,
                        draws=500, tune=200, chains=2,
                        cores=2, target_accept=0.9, seed=42):
@@ -120,29 +118,22 @@ def fit_bayesian_model(agg_data, coords, d,
         # Population level
         mu_log_k = pm.Normal("mu_log_k", mu=np.log(0.2), sigma=1.5, dims="isoform")
         sigma_log_k = pm.HalfNormal("sigma_log_k", sigma=1, dims="isoform")
-
         # Transcript level
         z_tx = pm.Normal("z_tx", 0, 1, dims=("transcript", "isoform"))
         log_k_tx = pm.Deterministic("log_k_tx", mu_log_k + sigma_log_k * z_tx, dims=("transcript", "isoform"))
-
         # Replicate level
         sigma_rep = pm.HalfNormal("sigma_rep", sigma=0.5, dims="isoform")
         z_rep = pm.Normal("z_rep", 0, 1, dims=("transcript", "isoform", "replicate"))
         log_k = pm.Deterministic("log_k", log_k_tx[:, :, None] + sigma_rep[None, :, None] * z_rep, dims=("transcript", "isoform", "replicate"))
         k = pm.Deterministic("k", pt.exp(log_k), dims=("transcript", "isoform", "replicate"))
-
         # Labelled RNA fraction
         pi = eta * pt.exp(-k[tx_idx, form_idx, rep_idx] * t)
-
         # Aggregated likelihood
         pm.Potential("likelihood", pt.sum(count * pt.log1p(pi * d)))
-
         # Replicate-level half-life
         half_life = pm.Deterministic("half_life", np.log(2) / k, dims=("transcript", "isoform", "replicate"))
-
         # Transcript-level half-life
         half_life_tx = pm.Deterministic("half_life_tx", np.log(2) / pt.exp(log_k_tx), dims=("transcript", "isoform"))
-
         # MCMC sampling
         trace = pm.sample(draws=draws,
                           tune=tune,
