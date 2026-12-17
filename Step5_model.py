@@ -93,8 +93,8 @@ def prepare_likelihood(agg_data, forms, bg_path, lambda_path):
     ph = phi[form_idx]
 
     m1 = 1 - (1 - m0) * (1 - lambda_4su)
-    log_f0 = betabinom.logpmf(K, N, m0 * ph, (1 - m0) * ph)
-    log_f1 = betabinom.logpmf(K, N, m1 * ph, (1 - m1) * ph)
+    log_f0 = beta_binomial_logpmf(K, N, m0 * ph, (1 - m0) * ph)
+    log_f1 = beta_binomial_logpmf(K, N, m1 * ph, (1 - m1) * ph)
 
     d = np.expm1(log_f1 - log_f0)
     return d
