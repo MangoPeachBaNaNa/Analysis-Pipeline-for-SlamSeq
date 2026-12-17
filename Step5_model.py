@@ -19,6 +19,9 @@ import pandas as pd
 import pymc as pm
 import pytensor.tensor as pt
 
+from scipy.special import gammaln, betaln
+
+
 def beta_binomial_logpmf(k, n, mu, phi):
     mu = np.clip(mu, 1e-12, 1 - 1e-12)
     alpha = mu * phi
