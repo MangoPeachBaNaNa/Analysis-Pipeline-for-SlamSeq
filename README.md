@@ -10,6 +10,30 @@ Create and activate the Conda environment:
 conda env create -f slamseq.yml
 conda activate slamseq
 ```
+## File Format and Requirements
+
+The pipeline requires read-level SLAM-seq data in tsv format.
+
+*** Columns ***
+
+| Column | Description |
+| `Combined_ID` | Transcript_Chr_Strand |
+| `Assignment` | spliced (`Spl`) or retained (`Ret`)|
+| `Conversions` | Number of observed T>C conversions |
+| `Convertable` | Number of convertible sites |
+| `Coverage` | Read coverage information. |
+
+Use `rename_file.py` to generate consistent transcript identifiers before running the pipeline.
+
+*** File Naming  ***
+Experimental data:
+`{prefix}_t{time}_rX.tsv`
+
+For example, `d0_t0_r1.tsv` represents measurements from d0 cells
+at time point 0 hours (t0) in biological replicate 1.
+
+No-4sU control data:
+`{prefix}_no4su.tsv`
 
 ## Analysis Workflow
 
