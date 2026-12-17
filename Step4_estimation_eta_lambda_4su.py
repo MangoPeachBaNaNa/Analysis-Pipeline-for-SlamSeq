@@ -16,7 +16,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-from scipy.special import gammaln, betaln, logsumexp
+from scipy.special import gammaln, betaln
 from scipy.optimize import minimize_scalar
 
 def read_bg_params(path):
