@@ -52,8 +52,7 @@ def prepare_data(prefix, n_reps, eta_path):
                        int(row["Convertable"]))
                 counts[key] += 1
                 n_reads += 1
-        print(f"R{r}: {n_reads:,} reads", flush=True)
-
+        print(f"R{r}: {n_reads:,} reads")
     print(f"Total reads: {sum(counts.values()):,}")
     print(f"Aggregated rows: {len(counts):,}")
 
@@ -75,7 +74,6 @@ def prepare_data(prefix, n_reps, eta_path):
     agg_data.drop(columns=["Combined_ID", "Assignment", "replicate"], inplace=True)
     coords = {"transcript": transcript_ids,"isoform": forms, "replicate": reps}
     return agg_data, coords
-
 
 def prepare_likelihood(agg_data, forms, bg_path, lambda_path):
     bg_params = pd.read_csv(bg_path, sep="\t").set_index("Assignment")
@@ -114,7 +112,6 @@ def fit_bayesian_model(agg_data, coords, d,
     count = agg_data["count"].to_numpy(dtype="int64")
 
     with pm.Model(coords=coords) as m4_model:
-
         # Population level
         mu_log_k = pm.Normal("mu_log_k", mu=np.log(0.2), sigma=1.5, dims="isoform")
         sigma_log_k = pm.HalfNormal("sigma_log_k", sigma=1, dims="isoform")
