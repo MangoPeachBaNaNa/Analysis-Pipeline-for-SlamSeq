@@ -14,9 +14,10 @@ conda activate slamseq
 
 The pipeline requires read-level SLAM-seq data in tsv format.
 
-*** Columns ***
+**Columns**
 
 | Column | Description |
+|---|---|
 | `Combined_ID` | Transcript_Chr_Strand |
 | `Assignment` | spliced (`Spl`) or retained (`Ret`)|
 | `Conversions` | Number of observed T>C conversions |
@@ -25,7 +26,7 @@ The pipeline requires read-level SLAM-seq data in tsv format.
 
 Use `rename_file.py` to generate consistent transcript identifiers before running the pipeline.
 
-*** File Naming  ***
+**File Naming**
 Experimental data:
 `{prefix}_t{time}_rX.tsv`
 
