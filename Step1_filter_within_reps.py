@@ -1,7 +1,7 @@
 """
 Process each replicate and combine its filtered reads into one file:
 
-1. Keep only IDs that have both Spl and Ret reads at each timepoint.
+1. Keep only IDs that have both Spl and Ret reads.
 2. Keep only IDs that passed filter1 at every supplied timepoint.
 3. Keep only IDs that have at least one positive t0 read in each form.
 4. Keep only IDs that have at least min_reads reads in each form at each timepoint (default: 30).

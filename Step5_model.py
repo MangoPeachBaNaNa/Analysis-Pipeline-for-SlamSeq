@@ -18,9 +18,7 @@ import numpy as np
 import pandas as pd
 import pymc as pm
 import pytensor.tensor as pt
-
 from scipy.special import gammaln, betaln
-
 
 def beta_binomial_logpmf(k, n, mu, phi):
     mu = np.clip(mu, 1e-12, 1 - 1e-12)
@@ -29,40 +27,54 @@ def beta_binomial_logpmf(k, n, mu, phi):
     log_choose = gammaln(n + 1) - gammaln(k + 1) - gammaln(n - k + 1)
     return log_choose + betaln(k + alpha, n - k + beta) - betaln(alpha, beta)
 
+import csv
+from collections import Counter
 
+# CHANGED: instead of using pandas groupby, aggregate counts using Counter
 def prepare_data(prefix, n_reps, eta_path):
     forms = ["Spl", "Ret"]
     reps = [f"R{r}" for r in range(1, n_reps + 1)]
-    cols = ["Combined_ID", "Assignment", "time","Conversions", "Convertable"]
-
-    data_list = []
+    # Aggregate reads across replicates and timepoints
+    counts = Counter()
     for r in range(1, n_reps + 1):
-        df = pd.read_csv(f"{prefix}_r{r}_filtered.tsv", sep="\t", usecols=cols)
-        df = df[df["time"].isin([3, 12])].copy()
-        df["replicate"] = f"R{r}"
-        data_list.append(df)
-    df = pd.concat(data_list, ignore_index=True)
-    del data_list
+        path = f"{prefix}_r{r}_filtered.tsv"
+        n_reads = 0
+        with open(path, newline="") as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for row in reader:
+                t = float(row["time"])
+                if t not in (3, 12):
+                    continue
+                key = (row["Combined_ID"], 
+                       row["Assignment"],
+                       f"R{r}",
+                       t,
+                       int(row["Conversions"]),
+                       int(row["Convertable"]))
+                counts[key] += 1
+                n_reads += 1
+        print(f"R{r}: {n_reads:,} reads", flush=True)
 
-  
-    transcript_ids = np.sort(df["Combined_ID"].unique())
-    df["tx_idx"] = pd.Categorical(df["Combined_ID"], categories=transcript_ids).codes
-    df["form_idx"] = pd.Categorical(df["Assignment"], categories=forms).codes
-    df["rep_idx"] = pd.Categorical(df["replicate"], categories=reps).codes
+    print(f"Total reads: {sum(counts.values()):,}")
+    print(f"Aggregated rows: {len(counts):,}")
 
-    # Read estimated eta from Step 4
-    eta_table = pd.read_csv(eta_path, sep="\t")
-    eta_lookup = eta_table.set_index(["Combined_ID", "Assignment"])["eta_hat"]
-
-    eta = eta_lookup.reindex(pd.MultiIndex.from_frame(df[["Combined_ID", "Assignment"]])).to_numpy(dtype=float)
+    agg_data = pd.DataFrame(((*key, count) for key, count in counts.items()),
+                            columns=["Combined_ID", "Assignment", "replicate", "time", "Conversions", "Convertable", "count"])
+    del counts
+    # Define indices
+    transcript_ids = np.sort(agg_data["Combined_ID"].unique())
+    agg_data["tx_idx"] = pd.Categorical(agg_data["Combined_ID"], categories=transcript_ids).codes
+    agg_data["form_idx"] = pd.Categorical(agg_data["Assignment"], categories=forms).codes
+    agg_data["rep_idx"] = pd.Categorical(agg_data["replicate"], categories=reps).codes
     
-    df["eta"] = eta
+    # Read estimated eta
+    eta_lookup = pd.read_csv(eta_path, sep="\t").set_index(["Combined_ID", "Assignment"])["eta_hat"]
+    agg_data["eta"] = eta_lookup.reindex(pd.MultiIndex.from_frame(agg_data[["Combined_ID", "Assignment"]])).to_numpy(dtype=float)
+    eta = agg_data["eta"].to_numpy()
 
-    # Aggregate identical reads
-    agg_data = df.groupby(["tx_idx", "form_idx", "rep_idx", "time", "Conversions", "Convertable", "eta"],sort=False).size().reset_index(name="count")
-    coords = {"transcript": transcript_ids, 
-              "isoform": forms,
-              "replicate": reps}
+    # Remove columns no longer needed
+    agg_data.drop(columns=["Combined_ID", "Assignment", "replicate"], inplace=True)
+    coords = {"transcript": transcript_ids,"isoform": forms, "replicate": reps}
     return agg_data, coords
 
 

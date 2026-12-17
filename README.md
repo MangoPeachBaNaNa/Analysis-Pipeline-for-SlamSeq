@@ -14,7 +14,7 @@ conda activate slamseq
 
 The pipeline requires read-level SLAM-seq data in tsv format.
 
-**Columns**
+**Columns:**
 
 | Column | Description |
 |---|---|
@@ -24,7 +24,8 @@ The pipeline requires read-level SLAM-seq data in tsv format.
 | `Convertable` | Number of convertible sites |
 | `Coverage` | Read coverage information. |
 
-**File Naming**
+**File Naming:**
+
 Experimental data:
 `{prefix}_t{time}_rX.tsv`
 
@@ -53,11 +54,10 @@ TSV files from a single biological replicate (X), with one file per time point:
 A single filtered TSV file combining all time points forreplicate X:
 - `{prefix}_rX.tsv`
 
-**Step 2:** Filter transcripts across replicates.
-**Step 3:** Estimate background conversion parameters.
-**Step 4:** Estimate labelling efficiency.
-**Step 5:** Estimate RNA decay rates and half-lives.
+### Step 2: Filter transcripts across replicates.
+### Step 3: Estimate background conversion parameters.
+### Step 4: Estimate labelling efficiency.
+### Step 5: Estimate RNA decay rates and half-lives.
 
 ## Development Status
-
 This pipeline is currently under development.
