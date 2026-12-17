@@ -24,8 +24,6 @@ The pipeline requires read-level SLAM-seq data in tsv format.
 | `Convertable` | Number of convertible sites |
 | `Coverage` | Read coverage information. |
 
-Use `rename_file.py` to generate consistent transcript identifiers before running the pipeline.
-
 **File Naming**
 Experimental data:
 `{prefix}_t{time}_rX.tsv`
