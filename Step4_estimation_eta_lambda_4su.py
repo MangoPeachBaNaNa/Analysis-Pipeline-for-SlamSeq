@@ -42,6 +42,14 @@ def prepare_t0_data(prefix, n_reps, bg_path):
     df = pd.concat(t0_list, ignore_index=True)
     df["mu0"] = df["Assignment"].map(bg_params["mu"])
     df["phi"] = df["Assignment"].map(bg_params["phi"])
+    
+    # Validate background parameters and counts
+    assert df["mu0"].between(0, 1, inclusive="neither").all(), "Invalid or missing background mu"
+    assert np.isfinite(df["phi"]).all(), "Missing or non-finite phi"
+    assert (df["phi"] > 0).all(), "Invalid phi"
+    assert (df["Conversions"] >= 0).all(), "Negative conversion counts"
+    assert (df["Convertable"] >= df["Conversions"]).all(), "Conversions exceed convertible sites"
+    
     df["log_f0"] = beta_binomial_logpmf(df["Conversions"].to_numpy(),
         df["Convertable"].to_numpy(),
         df["mu0"].to_numpy(),
@@ -74,7 +82,12 @@ def estimate_eta_and_lambda(t0_data, lambda_bounds=(1e-4, 0.05)):
         eta_rows = []
         for (tx, form), df in groups:
             result = estimate_eta_for_tx(df, lambda_4su)
+            
+            if not result.success or not np.isfinite(result.fun):
+                raise RuntimeError(f"Eta optimisation failed for {tx}, {form}, " f"lambda_4su={lambda_4su}")
+            
             total_loglik -= result.fun
+            
             if return_eta:
                 eta_rows.append({
                     "Combined_ID": tx,
