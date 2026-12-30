@@ -189,6 +189,8 @@ python3 Step6_generate_results.py \
     --prefix CellLineXD0 \
     --plots all
 ```
+> [!NOTE]
+> Use `--help` for detailed usage instructions and available command-line arguments.
 
 ## Test Run On Simulated Data
 
