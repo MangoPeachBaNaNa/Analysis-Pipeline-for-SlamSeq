@@ -53,6 +53,11 @@ TSV files from a single biological replicate {rep}, with one file per time point
 **Output:**
 A single filtered TSV file combining all time points for replicate {rep}:
 - `{prefix}_r{rep}.tsv`
+
+**Example Usage:**
+```bash
+python3 Step1_filter_within_reps.py --prefix d0 --min-reads 30
+```
 ---
 
 ### Step 2: Filter across replicates.
@@ -69,6 +74,15 @@ Filtered TSV files from Step 1 for all biological replicates:
 A filtered TSV file for each biological replicate and a list of transcript IDs that passed the cross-replicate filter:
 - `{prefix}_r{rep}_filtered.tsv`
 - `{prefix}_shared_ids.txt`
+
+**Example Usage:**
+```bash
+python Step2_filter_across_reps.py \
+    --inputs d0_r1.tsv d0_r2.tsv d0_r3.tsv d0_r4.tsv \
+    --prefix d0 \
+    --min-rep 2
+```
+
 ---
 
 ### Step 3: Estimate background conversion parameters.
@@ -142,7 +156,6 @@ The step is divided into two main categories:
 A results directory containing summary tables and plots:
 - `{prefix}_result/`
 
----
 ## Test Run On Simulated Data
 
 ### Data simulation:
