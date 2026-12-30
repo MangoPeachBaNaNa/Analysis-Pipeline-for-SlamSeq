@@ -56,7 +56,7 @@ A single filtered TSV file combining all time points for replicate {rep}:
 
 **Example Usage:**
 ```bash
-python3 Step1_filter_within_reps.py --prefix d0 --min-reads 30
+python3 Step1_filter_within_reps.py --prefix CellLineXD0 --min-reads 30
 ```
 ---
 
@@ -77,12 +77,11 @@ A filtered TSV file for each biological replicate and a list of transcript IDs t
 
 **Example Usage:**
 ```bash
-python Step2_filter_across_reps.py \
-    --inputs d0_r1.tsv d0_r2.tsv d0_r3.tsv d0_r4.tsv \
-    --prefix d0 \
+python3 Step2_filter_across_reps.py \
+    --inputs CellLineXD0_r1.tsv CellLineXD0_r2.tsv CellLineXD0_r3.tsv CellLineXD0_r4.tsv \
+    --prefix CellLineXD0 \
     --min-rep 2
 ```
-
 ---
 
 ### Step 3: Estimate background conversion parameters.
@@ -99,6 +98,14 @@ A TSV file containing reads from the no-4sU control and the list of transcript I
 **Output:**
 A parameter file containing the estimated background conversion parameters for each isoform:
 - `background_params.txt`
+
+**Example Usage:**
+```bash
+python3 Step3_estimate_background.py \
+    --input CellLineXD0_no4sU.tsv \
+    --shared-ids CellLineXD0_shared_ids.txt \
+    --output background_params.txt
+```
 
 ---
 ### Step 4: Estimate labelling efficiency.
@@ -120,6 +127,14 @@ Filtered TSV files from Step 2 and background parameters from Step 3:
 - `{prefix}_eta_joint.tsv`
 - `{prefix}_lambda_history.tsv`
 - `{prefix}_lambda_optimisation.png`
+
+**Example Usage:**
+```bash
+python3 Step4_estimate_eta.py \
+    --prefix CellLineXD0 \
+    --n_reps 4 \
+    --bg_params background_params.txt
+```
 ---
 
 ### Step 5: Estimate RNA decay rates and half-lives.
@@ -139,6 +154,18 @@ Filtered TSV files from Step 2, background parameters from Step 3, and labelling
 
 **Output:**
 - `{prefix}_model_trace.nc`
+
+**Example Usage:**
+```bash
+python3 Step5_bayesian_model.py \
+    --prefix CellLineXD0 \
+    --n_reps 4 \
+    --bg_param background_params.txt \
+    --draws 1000 \
+    --tune 200 \
+    --chains 2 \
+    --cores 2
+```
 ---
 
 ### Step 6: Generate result tables and plots. 
@@ -155,6 +182,13 @@ The step is divided into two main categories:
 **Output:**
 A results directory containing summary tables and plots:
 - `{prefix}_result/`
+
+**Example Usage:**
+```bash
+python3 Step6_generate_results.py \
+    --prefix CellLineXD0 \
+    --plots all
+```
 
 ## Test Run On Simulated Data
 
