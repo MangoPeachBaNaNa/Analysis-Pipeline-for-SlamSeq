@@ -37,7 +37,7 @@ No-4sU control data:
 
 ## Analysis Workflow
 
-### Step 1: Filter reads within each replicate.
+### Step 1: Filter  within replicates.
 
 Process each replicate and combine filtered files into one file:
 
@@ -47,14 +47,28 @@ Process each replicate and combine filtered files into one file:
 4. Keep only IDs that have at least min_reads reads in each form at each timepoin (default: 30).
 
 **Input:**
-TSV files from a single biological replicate (X), with one file per time point:
-- `{prefix}_t{time}_rX.tsv`
+TSV files from a single biological replicate {rep}, with one file per time point:
+- `{prefix}_t{time}_r{rep}.tsv`
 
 **Output:**
-A single filtered TSV file combining all time points forreplicate X:
-- `{prefix}_rX.tsv`
+A single filtered TSV file combining all time points for replicate {rep}:
+- `{prefix}_r{rep}.tsv`
 
-### Step 2: Filter transcripts across replicates.
+### Step 2: Filter across replicates.
+
+Filter transcripts based on their presence across biological replicates:
+
+1. Keep only transcripts that are present in at least min_rep biological replicates (default: 2).
+
+**Input:**
+Filtered TSV files from Step 1 for all biological replicates:
+- `{prefix}_r{rep}.tsv`
+
+**Output:**
+A filtered TSV file for each biological replicate and a list of transcript IDs that passed the cross-replicate filter:
+- `{prefix}_r{rep}_filtered.tsv`
+- `{prefix}_shared_ids.txt`
+
 ### Step 3: Estimate background conversion parameters.
 ### Step 4: Estimate labelling efficiency.
 ### Step 5: Estimate RNA decay rates and half-lives.
