@@ -102,10 +102,10 @@ Filtered TSV files from Step 2 and background parameters from Step 3:
 - `background_params.txt`
 
 **Output:**
--`{prefix}_lambda_4su.txt`Estimated 4sU-induced per-site conversion probability.
--`{prefix}_eta_joint.tsv`
--`{prefix}_lambda_history.tsv`
--`{prefix}_lambda_optimisation.png`
+- `{prefix}_lambda_4su.txt`
+- `{prefix}_eta_joint.tsv`
+- `{prefix}_lambda_history.tsv`
+- `{prefix}_lambda_optimisation.png`
 ---
 
 ### Step 5: Estimate RNA decay rates and half-lives.
