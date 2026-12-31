@@ -1,5 +1,5 @@
 """
-Process each replicate and combine its filtered reads into one file:
+Filter reads within each replicate and combine all timepoints into one TSV file per replicate. Supports automatic processing of single or multiple replicates.
 
 1. Keep only IDs that have both Spl and Ret reads.
 2. Keep only IDs that passed filter1 at every supplied timepoint.
@@ -7,9 +7,9 @@ Process each replicate and combine its filtered reads into one file:
 4. Keep only IDs that have at least min_reads reads in each form at each timepoint (default: 30).
 
 input: 
-    {prefix}_t{time}_rX.tsv for each timepoint for replicate X
+    {prefix}_t{time}_r{rep}.tsv
 output: 
-    {prefix}_rX.tsv
+    {prefix}_r{rep}.tsv
 """
 import argparse
 import csv
@@ -64,35 +64,22 @@ def filter4(files_by_time, keep_ids, min_reads=30):
         keep_ids = keep_ids - low_depth_ids
     return keep_ids
 
-# function to run the filtering steps and write the output file:
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inputs", nargs="+", type=Path, required=True, help="Input files for each timepoint (e.g., {prefix}_t{time}_rX.tsv).")
-    parser.add_argument("--output", type=Path)
-    parser.add_argument("--min-reads", type=int, default=30, help="Minimum reads required per isoform (default: 30)")
-    args = parser.parse_args()
+def process_replicate(prefix, replicate, times, min_reads):
+    files_by_time = {
+        time: Path(f"{prefix}_t{time}_r{replicate}.tsv")
+        for time in times
+    }
+    output = Path(f"{prefix}_r{replicate}.tsv")
 
-    # organize the input files by timepoint:
-    files_by_time = {} 
-    sample_names = set()
-    
-    for path in args.inputs:
-        prefix, time_label, replicate = path.stem.rsplit("_", 2)
-        time = int(time_label.removeprefix("t"))
-        if time in files_by_time:
-            parser.error(f"Duplicate timepoint: {time}")
-        files_by_time[time] = path
-        sample_names.add(f"{prefix}_{replicate}")
+    print(f"Processing replicate {replicate}...")
 
-    if len(sample_names) != 1 or 0 not in files_by_time:
-        parser.error("Input files must be from one replicate and include a t0 file.")
-    output = args.output or Path(sample_names.pop() + ".tsv")
-
+    # Run filtering steps
     ids_by_time = [filter1(path) for path in files_by_time.values()]
     shared_ids = filter2(ids_by_time)
     keep_ids = filter3(files_by_time[0], shared_ids)
-    keep_ids = filter4(files_by_time, keep_ids, args.min_reads)
-    
+    keep_ids = filter4(files_by_time, keep_ids, min_reads)
+
+    # Write filtered reads
     with output.open("w", newline="") as destination:
         for time in sorted(files_by_time):
             with files_by_time[time].open(newline="") as source:
@@ -107,6 +94,30 @@ def main():
                     if row["Combined_ID"] in keep_ids:
                         row["time"] = time
                         writer.writerow(row)
+    print(f"Replicate {replicate}: {len(keep_ids):,} IDs retained.")
+    print(f"Output: {output}")
+    
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prefix", required=True)
+    parser.add_argument("--reps", type=int, required=True)
+    parser.add_argument("--times", nargs="+", type=int, default=[0, 3, 12])
+    parser.add_argument("--min-reads", type=int, default=30)
+    args = parser.parse_args()
+
+    if args.reps < 1:
+        parser.error("--reps must be at least 1.")
+        
+    # Check that all input files exist before processing
+    for r in range(1, args.reps + 1):
+        for t in args.times:
+            path = Path(f"{args.prefix}_t{t}_r{r}.tsv")
+            if not path.is_file():
+                parser.error(f"Input file not found: {path}")
+
+    # Process each replicate
+    for r in range(1, args.reps + 1):
+        process_replicate(args.prefix, r, args.times, args.min_reads)
+
 if __name__ == "__main__":
     main()
-

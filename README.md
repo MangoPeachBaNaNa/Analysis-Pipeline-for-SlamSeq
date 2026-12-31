@@ -56,7 +56,11 @@ A single filtered TSV file combining all time points for replicate {rep}:
 
 **Example Usage:**
 ```bash
-python3 Step1_filter_within_reps.py --prefix CellLineXD0 --min-reads 30
+# Single replicate
+python3 Step1_filter_within_reps.py --prefix CellLineXD0
+
+# Multiple replicates
+python3 Step1_filter_within_reps.py --prefix CellLineXD0 --reps 4
 ```
 ---
 

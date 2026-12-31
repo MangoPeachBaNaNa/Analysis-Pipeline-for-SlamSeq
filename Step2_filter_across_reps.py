@@ -4,12 +4,12 @@ Filter reads across replicates.
 1. transcipts need to be present in min_rep replicates (default: 2) to be kept.
 
 inputs: 
-    {prefix}_rX.tsv for each replicate X
+    {prefix}_r{rep}.tsv for each replicate X
 outputs: 
-    {prefix}_rX_filtered.tsv for each replicate X
+    {prefix}_r{rep}_filtered.tsv for each replicate X
     {prefix}_shared_ids.txt
 
-note: not all {prefix}_rX_filtered.tsv files will have the same number of transcripts, since some transcripts may be present in more than min_rep replicates but not all replicates.
+note: not all {prefix}_r{rep}_filtered.tsv files will have the same number of transcripts, since some transcripts may be present in more than min_rep replicates but not all replicates.
 """
 import argparse
 import csv
