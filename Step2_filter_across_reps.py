@@ -1,5 +1,5 @@
 """
-Filter reads across replicates.
+Filter transcripts across replicates, retaining those present in at least min_rep replicates. Accept input files directly or automatically detect them using a prefix. Output filtered TSV files and a list of retained transcript IDs.
 
 1. transcipts need to be present in min_rep replicates (default: 2) to be kept.
 
@@ -15,6 +15,7 @@ import argparse
 import csv
 from pathlib import Path
 from collections import Counter
+import re
 
 
 def filter_across_replicates(input_files, output_dir, prefix, min_rep=2):
@@ -73,19 +74,65 @@ def filter_across_replicates(input_files, output_dir, prefix, min_rep=2):
               f"{n_reads:,} reads after filtering")
 
 
+
+
 def main():
     parser = argparse.ArgumentParser(description="Filter transcripts across replicates.")
-    parser.add_argument("--inputs", nargs="+", required=True)
-    parser.add_argument("--prefix", required=True)
+
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--prefix")
+    group.add_argument("--inputs", nargs="+", type=Path)
+
     parser.add_argument("--output-dir", default=".")
     parser.add_argument("--min-rep", "--min_rep", type=int, default=2)
-
     args = parser.parse_args()
 
+    if args.prefix:
+        prefix_path = Path(args.prefix)
+        prefix = prefix_path.name
+
+        # Find replicate files matching {prefix}_r{rep}.tsv
+        pattern = re.compile(rf"{re.escape(prefix)}_r(\d+)\.tsv")
+        input_files = sorted(
+            (p for p in prefix_path.parent.glob(f"{prefix}_r*.tsv")
+             if p.is_file() and pattern.fullmatch(p.name)),
+            key=lambda p: int(pattern.fullmatch(p.name).group(1))
+        )
+    else:
+        input_files = args.inputs
+
+        # Infer prefix from input filenames
+        prefixes = {
+            re.sub(r"_r\d+$", "", path.stem)
+            for path in input_files
+        }
+
+        if len(prefixes) != 1:
+            parser.error("Input files must have the same prefix.")
+
+        prefix = prefixes.pop()
+
+    if not input_files:
+        parser.error("No replicate files found.")
+
+    for path in input_files:
+        if not path.is_file():
+            parser.error(f"Input file not found: {path}")
+
+    if len(set(p.resolve() for p in input_files)) != len(input_files):
+        parser.error("Duplicate input files.")
+
+    if not 1 <= args.min_rep <= len(input_files):
+        parser.error("--min-rep must be between 1 and the number of replicates.")
+
+    print(f"\nProcessing {len(input_files)} replicate(s):")
+    for path in input_files:
+        print(f"  {path}")
+
     filter_across_replicates(
-        input_files=args.inputs,
+        input_files=input_files,
         output_dir=args.output_dir,
-        prefix=args.prefix,
+        prefix=prefix,
         min_rep=args.min_rep
     )
 

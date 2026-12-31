@@ -81,10 +81,12 @@ A filtered TSV file for each biological replicate and a list of transcript IDs t
 
 **Example Usage:**
 ```bash
-python3 Step2_filter_across_reps.py \
-    --inputs CellLineXD0_r1.tsv CellLineXD0_r2.tsv CellLineXD0_r3.tsv CellLineXD0_r4.tsv \
-    --prefix CellLineXD0 \
-    --min-rep 2
+# Automatically detect replicates:
+python3 Step2_filter_across_reps.py --prefix CellLineXD0
+
+# Or manually specify replicates:
+python3 Step2_filter_across_reps.py --inputs CellLineXD0_r1.tsv CellLineXD0_r2.tsv
+
 ```
 ---
 
